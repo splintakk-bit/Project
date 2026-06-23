@@ -63,6 +63,9 @@ function Preloader() {
 }
 
 function App() {
+  const { pathname } = useLocation();
+  const isAdmin = pathname === '/admin';
+
   return (
     <ToastProvider>
       <Preloader />
@@ -87,7 +90,7 @@ function App() {
         </Routes>
       </main>
 
-      <Footer />
+      {!isAdmin && <Footer />}
       <BackToTop />
     </ToastProvider>
   );

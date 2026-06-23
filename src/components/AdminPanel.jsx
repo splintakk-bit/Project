@@ -11,6 +11,72 @@ import AdminLogin from './AdminLogin';
 import './AdminPanel.css';
 import { useToast } from './Toast';
 
+const NewsIcon = () => (
+  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+    <path d="M4 22h16a2 2 0 0 0 2-2V4a2 2 0 0 0-2-2H8a2 2 0 0 0-2 2v16a2 2 0 0 1-4 0v-9" />
+    <line x1="10" y1="8" x2="18" y2="8" />
+    <line x1="10" y1="12" x2="18" y2="12" />
+    <line x1="10" y1="16" x2="14" y2="16" />
+  </svg>
+);
+
+const ProgramsIcon = () => (
+  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+    <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20" />
+    <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z" />
+    <line x1="8" y1="7" x2="16" y2="7" />
+    <line x1="8" y1="11" x2="14" y2="11" />
+  </svg>
+);
+
+const TeachersIcon = () => (
+  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+    <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2" />
+    <circle cx="9" cy="7" r="4" />
+    <path d="M23 21v-2a4 4 0 0 0-3-3.87" />
+    <path d="M16 3.13a4 4 0 0 1 0 7.75" />
+  </svg>
+);
+
+const AboutIcon = () => (
+  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+    <circle cx="12" cy="12" r="10" />
+    <line x1="12" y1="16" x2="12" y2="12" />
+    <line x1="12" y1="8" x2="12.01" y2="8" />
+  </svg>
+);
+
+const SubmissionsIcon = () => (
+  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+    <path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2" />
+    <rect x="8" y="2" width="8" height="4" rx="1" ry="1" />
+    <polyline points="9 14 11 16 15 12" />
+  </svg>
+);
+
+const LogoutIcon = () => (
+  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+    <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" />
+    <polyline points="16 17 21 12 16 7" />
+    <line x1="21" y1="12" x2="9" y2="12" />
+  </svg>
+);
+
+const MenuIcon = () => (
+  <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+    <line x1="3" y1="6" x2="21" y2="6" />
+    <line x1="3" y1="12" x2="21" y2="12" />
+    <line x1="3" y1="18" x2="21" y2="18" />
+  </svg>
+);
+
+const CloseIcon = () => (
+  <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+    <line x1="18" y1="6" x2="6" y2="18" />
+    <line x1="6" y1="6" x2="18" y2="18" />
+  </svg>
+);
+
 const defaultAboutInfo = {
   title: 'Жалал-Абадский колледж ЖАГУ',
   subtitle: 'им. Б. Осмонова',
@@ -29,11 +95,20 @@ const defaultAboutInfo = {
   ]
 };
 
+const sidebarItems = [
+  { id: 'news', label: 'Новости', icon: NewsIcon },
+  { id: 'programs', label: 'Программы', icon: ProgramsIcon },
+  { id: 'teachers', label: 'Преподаватели', icon: TeachersIcon },
+  { id: 'about', label: 'О колледже', icon: AboutIcon },
+  { id: 'submissions', label: 'Заявки', icon: SubmissionsIcon },
+];
+
 const AdminPanel = () => {
   const navigate = useNavigate();
   const showToast = useToast();
   const [isAuthenticated, setIsAuthenticated] = useState(false);
   const [activeTab, setActiveTab] = useState('news');
+  const [sidebarOpen, setSidebarOpen] = useState(false);
   const [news, setNews] = useState([]);
   const [programs, setPrograms] = useState([]);
   const [teachers, setTeachers] = useState([]);
@@ -71,9 +146,14 @@ const AdminPanel = () => {
     navigate('/');
   };
 
-  if (!isAuthenticated) {
-    return <AdminLogin onLogin={handleLogin} />;
-  }
+  const toggleSidebar = () => setSidebarOpen(p => !p);
+  const closeSidebar = () => setSidebarOpen(false);
+
+  const handleTabChange = (tab) => {
+    setActiveTab(tab);
+    setShowForm(false);
+    closeSidebar();
+  };
 
   // ===== NEWS CRUD =====
   const handleNewsDelete = (id) => {
@@ -241,6 +321,7 @@ const AdminPanel = () => {
     showToast('Информация о колледже сохранена', 'success');
   };
 
+  // ===== SUBMISSIONS =====
   const handleSubmissionProcess = (id) => {
     const updated = submissions.map(s =>
       s.id === id ? { ...s, status: 'processed' } : s
@@ -258,43 +339,64 @@ const AdminPanel = () => {
     showToast('Заявка удалена', 'success');
   };
 
-  // ===== RENDER =====
+  if (!isAuthenticated) {
+    return <AdminLogin onLogin={handleLogin} />;
+  }
+
+  const newSubmissionsCount = submissions.filter(s => s.status === 'new').length;
+
   return (
-    <div className="admin-page">
-      <div className="container">
-        <div className="admin-header">
-          <h1>Админ-панель</h1>
-          <button className="btn btn-ghost" onClick={handleLogout}>
-            Выйти
+    <div className="admin-layout">
+      <button className="sidebar-toggle" onClick={toggleSidebar} aria-label="Открыть меню">
+        <MenuIcon />
+      </button>
+
+      <aside className={`admin-sidebar ${sidebarOpen ? 'open' : ''}`}>
+        <div className="sidebar-header">
+          <h2>Панель управления</h2>
+          <button className="sidebar-close" onClick={closeSidebar} aria-label="Закрыть меню">
+            <CloseIcon />
           </button>
         </div>
 
-        <div className="admin-tabs">
-          <button className={`admin-tab ${activeTab === 'news' ? 'active' : ''}`} onClick={() => { setActiveTab('news'); setShowForm(false); }}>
-            Новости
-          </button>
-          <button className={`admin-tab ${activeTab === 'programs' ? 'active' : ''}`} onClick={() => { setActiveTab('programs'); setShowForm(false); }}>
-            Программы
-          </button>
-          <button className={`admin-tab ${activeTab === 'teachers' ? 'active' : ''}`} onClick={() => { setActiveTab('teachers'); setShowForm(false); }}>
-            Преподаватели
-          </button>
-          <button className={`admin-tab ${activeTab === 'about' ? 'active' : ''}`} onClick={() => { setActiveTab('about'); setShowForm(false); }}>
-            О колледже
-          </button>
-          <button className={`admin-tab ${activeTab === 'submissions' ? 'active' : ''}`} onClick={() => { setActiveTab('submissions'); setShowForm(false); }}>
-            Заявки
-            {submissions.filter(s => s.status === 'new').length > 0 && (
-              <span className="admin-badge-count">{submissions.filter(s => s.status === 'new').length}</span>
-            )}
+        <nav className="sidebar-nav">
+          {sidebarItems.map(item => {
+            const Icon = item.icon;
+            const badge = item.id === 'submissions' ? newSubmissionsCount : 0;
+            return (
+              <button
+                key={item.id}
+                className={`sidebar-item ${activeTab === item.id ? 'active' : ''}`}
+                onClick={() => handleTabChange(item.id)}
+              >
+                <Icon />
+                <span>{item.label}</span>
+                {badge > 0 && <span className="sidebar-badge">{badge}</span>}
+              </button>
+            );
+          })}
+        </nav>
+
+        <div className="sidebar-footer">
+          <div className="sidebar-admin-info">
+            <span className="sidebar-admin-avatar">A</span>
+            <span className="sidebar-admin-name">admin</span>
+          </div>
+          <button className="sidebar-logout" onClick={handleLogout}>
+            <LogoutIcon />
+            <span>Выйти</span>
           </button>
         </div>
+      </aside>
 
+      {sidebarOpen && <div className="sidebar-overlay" onClick={closeSidebar} />}
+
+      <main className="admin-content">
         {/* NEWS TAB */}
         {activeTab === 'news' && !showForm && (
           <div className="admin-section">
             <div className="admin-section-header">
-              <h2>Управление новостями</h2>
+              <h2>Новости</h2>
               <button className="btn btn-primary" onClick={handleNewsNew}>
                 + Добавить новость
               </button>
@@ -308,14 +410,14 @@ const AdminPanel = () => {
                     <div>
                       <span className="admin-badge">{item.category}</span>
                       {item.featured && <span className="admin-badge featured">Рекомендуемое</span>}
-                      <span style={{ fontSize: '0.75rem', color: 'var(--text-secondary)' }}>{item.date}</span>
+                      <span className="admin-item-date">{item.date}</span>
                     </div>
                   </div>
                   <div className="admin-item-actions">
                     <button className="btn btn-ghost btn-sm" onClick={() => handleNewsEdit(item)}>
                       Изменить
                     </button>
-                    <button className="btn btn-ghost btn-sm" style={{ color: 'var(--danger)' }} onClick={() => handleNewsDelete(item.id)}>
+                    <button className="btn btn-ghost btn-sm btn-danger-text" onClick={() => handleNewsDelete(item.id)}>
                       Удалить
                     </button>
                   </div>
@@ -347,7 +449,7 @@ const AdminPanel = () => {
                 <label>Полный текст *</label>
                 <textarea value={formData.content || ''} onChange={e => setFormData({ ...formData, content: e.target.value })} placeholder="Полный текст новости" rows="8" />
               </div>
-              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1rem' }}>
+              <div className="form-row">
                 <div className="form-group">
                   <label>Категория</label>
                   <select value={formData.category || ''} onChange={e => setFormData({ ...formData, category: e.target.value })}>
@@ -370,7 +472,7 @@ const AdminPanel = () => {
                 <input type="text" value={formData.author || ''} onChange={e => setFormData({ ...formData, author: e.target.value })} placeholder="Автор новости" />
               </div>
               <div className="form-group">
-                <label style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
+                <label className="checkbox-label">
                   <input type="checkbox" checked={formData.featured || false} onChange={e => setFormData({ ...formData, featured: e.target.checked })} />
                   Рекомендуемая новость
                 </label>
@@ -391,7 +493,7 @@ const AdminPanel = () => {
         {activeTab === 'programs' && !showForm && (
           <div className="admin-section">
             <div className="admin-section-header">
-              <h2>Управление программами</h2>
+              <h2>Программы</h2>
               <button className="btn btn-primary" onClick={handleProgramNew}>
                 + Добавить программу
               </button>
@@ -405,14 +507,14 @@ const AdminPanel = () => {
                     <div>
                       <span className="admin-badge">{item.category}</span>
                       {item.featured && <span className="admin-badge featured">Рекомендуемое</span>}
-                      <span style={{ fontSize: '0.75rem', color: 'var(--text-secondary)' }}> | {item.studentsCount} студентов</span>
+                      <span className="admin-item-date"> | {item.studentsCount} студентов</span>
                     </div>
                   </div>
                   <div className="admin-item-actions">
                     <button className="btn btn-ghost btn-sm" onClick={() => handleProgramEdit(item)}>
                       Изменить
                     </button>
-                    <button className="btn btn-ghost btn-sm" style={{ color: 'var(--danger)' }} onClick={() => handleProgramDelete(item.id)}>
+                    <button className="btn btn-ghost btn-sm btn-danger-text" onClick={() => handleProgramDelete(item.id)}>
                       Удалить
                     </button>
                   </div>
@@ -436,7 +538,7 @@ const AdminPanel = () => {
                 <label>Название программы *</label>
                 <input type="text" value={formData.title || ''} onChange={e => setFormData({ ...formData, title: e.target.value })} placeholder="Введите название" />
               </div>
-              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1rem' }}>
+              <div className="form-row">
                 <div className="form-group">
                   <label>Категория</label>
                   <select value={formData.category || ''} onChange={e => setFormData({ ...formData, category: e.target.value })}>
@@ -454,7 +556,7 @@ const AdminPanel = () => {
                 <label>Описание *</label>
                 <textarea value={formData.description || ''} onChange={e => setFormData({ ...formData, description: e.target.value })} placeholder="Полное описание программы" rows="5" />
               </div>
-              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1rem' }}>
+              <div className="form-row">
                 <div className="form-group">
                   <label>Продолжительность</label>
                   <input type="text" value={formData.duration || ''} onChange={e => setFormData({ ...formData, duration: e.target.value })} placeholder="Например: 3 года 10 месяцев" />
@@ -477,7 +579,7 @@ const AdminPanel = () => {
                 <input type="text" value={(formData.career || []).join(', ')} onChange={e => setFormData({ ...formData, career: e.target.value.split(',').map(s => s.trim()).filter(Boolean) })} placeholder="Разработчик, Аналитик, ..." />
               </div>
               <div className="form-group">
-                <label style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
+                <label className="checkbox-label">
                   <input type="checkbox" checked={formData.featured || false} onChange={e => setFormData({ ...formData, featured: e.target.checked })} />
                   Рекомендуемая программа
                 </label>
@@ -498,7 +600,7 @@ const AdminPanel = () => {
         {activeTab === 'teachers' && !showForm && (
           <div className="admin-section">
             <div className="admin-section-header">
-              <h2>Управление преподавателями</h2>
+              <h2>Преподаватели</h2>
               <button className="btn btn-primary" onClick={handleTeacherNew}>
                 + Добавить преподавателя
               </button>
@@ -508,14 +610,14 @@ const AdminPanel = () => {
                 <div key={item.id} className="admin-item">
                   <div className="admin-item-content">
                     <h3>{item.name}</h3>
-                    <p><strong>{item.position}</strong> - {item.department}</p>
+                    <p><strong>{item.position}</strong> — {item.department}</p>
                     <p>{item.specialization} {item.experience ? `| Опыт: ${item.experience} лет` : ''}</p>
                   </div>
                   <div className="admin-item-actions">
                     <button className="btn btn-ghost btn-sm" onClick={() => handleTeacherEdit(item)}>
                       Изменить
                     </button>
-                    <button className="btn btn-ghost btn-sm" style={{ color: 'var(--danger)' }} onClick={() => handleTeacherDelete(item.id)}>
+                    <button className="btn btn-ghost btn-sm btn-danger-text" onClick={() => handleTeacherDelete(item.id)}>
                       Удалить
                     </button>
                   </div>
@@ -555,7 +657,7 @@ const AdminPanel = () => {
                 <label>Специализация</label>
                 <input type="text" value={formData.specialization || ''} onChange={e => setFormData({ ...formData, specialization: e.target.value })} placeholder="Основные направления" />
               </div>
-              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1rem' }}>
+              <div className="form-row">
                 <div className="form-group">
                   <label>Опыт (лет)</label>
                   <input type="number" value={formData.experience || 0} onChange={e => setFormData({ ...formData, experience: parseInt(e.target.value) || 0 })} />
@@ -593,7 +695,7 @@ const AdminPanel = () => {
         {activeTab === 'about' && (
           <div className="admin-section">
             <div className="admin-section-header">
-              <h2>Информация о колледже</h2>
+              <h2>О колледже</h2>
               <button className="btn btn-primary" onClick={handleAboutSave}>
                 Сохранить изменения
               </button>
@@ -615,7 +717,7 @@ const AdminPanel = () => {
                 <label>Видение</label>
                 <textarea value={aboutInfo.vision || ''} onChange={e => setAboutInfo({ ...aboutInfo, vision: e.target.value })} rows="4" />
               </div>
-              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: '1rem' }}>
+              <div className="form-row three-col">
                 <div className="form-group">
                   <label>Адрес</label>
                   <input type="text" value={aboutInfo.address || ''} onChange={e => setAboutInfo({ ...aboutInfo, address: e.target.value })} />
@@ -640,9 +742,9 @@ const AdminPanel = () => {
               <h2>Заявки на поступление</h2>
             </div>
             {submissions.length === 0 ? (
-              <p style={{ textAlign: 'center', padding: '2rem', color: 'var(--text-muted)' }}>
-                Пока нет заявок
-              </p>
+              <div className="admin-empty">
+                <p>Пока нет заявок</p>
+              </div>
             ) : (
               <div className="admin-submissions-list">
                 {submissions.map(sub => (
@@ -695,7 +797,7 @@ const AdminPanel = () => {
             )}
           </div>
         )}
-      </div>
+      </main>
     </div>
   );
 };
